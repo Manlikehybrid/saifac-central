@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Resident Portal | SAIFAC Central</title><link rel="stylesheet" href="style.css"></head><body><script src="app.js"></script><script>requireLogin('resident')</script><div class="app"><aside class="sidebar"><div class="brand"><div class="brand-mark"><img src="assets/saifac-central-logo.svg" alt="SAIFAC Central logo"></div><div><strong>SAIFAC Central</strong><small>Smart access ecosystem</small></div></div><div class="menu-label">Portals</div><div class="userbox" id="who"><b>Loading</b><small>Role</small></div>
+<a class="nav-link" href="resident.html" data-area="resident">🏠 Resident Portal</a>
+<a class="nav-link" href="security.html" data-area="security">🛡 Security Gate</a>
+<a class="nav-link" href="management.html" data-area="management">📊 Management</a>
+<a class="nav-link" href="passes.html" data-area="passes">🎟 Visitor Passes</a>
+<a class="nav-link" href="logs.html" data-area="logs">🧾 Security Logs</a>
+<a class="nav-link" href="guide.html" data-area="guide">📘 How to Use</a>
+<a class="nav-link" href="admin.html" data-area="admin">⚙️ Admin Panel</a></aside><section class="main"><header class="topbar"><div class="page-title"><button class="btn soft mobile-menu" onclick="toggleSide()">☰</button><h1>Resident Portal</h1><p>Create, edit, and disable your visitor passes</p></div><div class="top-actions"><a class="btn soft" href="index.html">Home</a><button class="btn danger" onclick="logout()">Logout</button></div></header><main class="content"><div class="grid-2"><section class="card"><h2>Create Visitor Pass</h2><form id="form"><div class="form-row"><label>Resident / Host Name<input id="resident" required></label><label>Visitor Name<input id="visitor" required></label></div><label>Visitor Phone</label><div class="country-phone"><select id="country"></select><input id="phone" inputmode="numeric" pattern="[0-9]*" placeholder="Numbers only"></div><div class="form-row"><label>SAIFAC Facility<select id="estate" required></select></label><label>Block / Office<input id="block" maxlength="2" placeholder="e.g. A or HQ" required></label></div><div class="form-row"><label>Flat / Unit<input id="unit" maxlength="10" placeholder="e.g. 12, A4, 2B" required></label><label>Access Duration<select id="duration" required></select></label></div><label>Vehicle Number <span class="muted">(optional, but recommended if visitor is driving)</span><input id="vehicle" placeholder="e.g. ABC-123XY"></label><button class="btn primary full">Generate Visitor Pass</button></form></section><section class="card"><h2>Pass Preview</h2><div id="preview" class="pass">No pass generated yet.</div></section></div><div class="section-head"><h2>My Generated Passes</h2></div><div class="table-wrap"><table><thead><tr><th>Code</th><th>Visitor</th><th>Facility</th><th>Status</th><th>Action</th></tr></thead><tbody id="rows"></tbody></table></div></main></section></div><div id="toast" class="toast"></div><script>
+function pageInit(){
+  estate.innerHTML=facilityOptions();
+  country.innerHTML=countryOptions();
+  duration.innerHTML=durationSelectOptions();
+  if(session())resident.value=session().name;
+  form.onsubmit=e=>{
+    e.preventDefault();
+    if(phone.value&&!validatePhone(phone.value)){
+      toast('Phone number must contain only 7-15 digits','error');
+      return;
+    }
+    if(!validateBlock(block.value)){
+      toast('Block/Office should be 1-2 letters only','error');
+      return;
+    }
+    if(!validateUnit(unit.value)){
+      toast('Flat/Unit should be alphanumeric','error');
+      return;
+    }
+    let startTime=new Date().toISOString();
+    let endTime=computeEnd(startTime,duration.value);
+    let locationText=formatLocation(block.value,unit.value);
+    let p=createPass({
+      resident:resident.value,
+      visitor:visitor.value,
+      phone:country.value+phone.value,
+      location:locationText,
+      block:block.value.toUpperCase(),
+      unit:unit.value.toUpperCase(),
+      estate:estate.value,
+      vehicle:vehicle.value,
+      start:startTime,
+      end:endTime,
+      durationMinutes:Number(duration.value)
+    });
+    preview.innerHTML=`<p class="muted">Visitor Access Approved</p><div class="code">${p.code}</div><p><b>Visitor:</b> ${p.visitor}</p><p><b>Host:</b> ${p.resident}</p><p><b>Facility:</b> ${p.estate}</p><p><b>Location:</b> ${p.location}</p><p><b>Valid Until:</b> ${fmt(p.end)}</p><br><button class="btn soft full" onclick="navigator.clipboard.writeText(messageText(findPass('${p.code}')));toast('Message copied','success')">Copy Visitor Message</button>`;
+    form.reset();
+    estate.innerHTML=facilityOptions();
+    country.innerHTML=countryOptions();
+    duration.innerHTML=durationSelectOptions();
+    resident.value=session().name;
+    render();
+  };
+  render();
+}
+function editPass(id){
+  let p=visiblePasses().find(x=>x.id===id);if(!p)return;
+  let mins=prompt('Extend pass by minutes (5, 10, 30, 60, 240, 1440):','60');
+  if(mins===null)return;
+  let base=new Date()>new Date(p.end)?new Date():new Date(p.end);
+  updatePass(id,{end:new Date(base.getTime()+Number(mins)*60000).toISOString()});
+  toast('Pass extended','success');
+  render();
+}
+function disablePass(id){setPassStatus(id,'Disabled')}
+function render(){
+  let data=visiblePasses();
+  rows.innerHTML=data.length?data.map(p=>`<tr><td>${p.code}</td><td>${p.visitor}</td><td>${p.estate}<br><small>${p.location}</small></td><td><span class="badge ${passStatus(p)}">${passStatus(p)}</span></td><td><button class="action-btn restore-btn" onclick="editPass('${p.id}')">✏️ Extend</button><button class="action-btn cancel-btn" onclick="disablePass('${p.id}')">Disable</button></td></tr>`).join(''):'<tr><td colspan="5">No passes created yet.</td></tr>'
+}
+</script></body></html>

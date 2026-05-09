@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel | SAIFAC Central</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script src="app.js"></script>
+<script>requireLogin('all')</script>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><img src="assets/saifac-central-logo.svg" alt="SAIFAC Central logo"></div>
+      <div><strong>SAIFAC Central</strong><small>Smart access ecosystem</small></div>
+    </div>
+    <div class="menu-label">Portals</div>
+    <div class="userbox" id="who"><b>Loading</b><small>Role</small></div>
+    <a class="nav-link" href="resident.html" data-area="resident">🏠 Resident Portal</a>
+    <a class="nav-link" href="security.html" data-area="security">🛡 Security Gate</a>
+    <a class="nav-link" href="management.html" data-area="management">📊 Management</a>
+    <a class="nav-link" href="passes.html" data-area="passes">🎟 Visitor Passes</a>
+    <a class="nav-link" href="logs.html" data-area="logs">🧾 Security Logs</a>
+    <a class="nav-link" href="guide.html" data-area="guide">📘 How to Use</a>
+    <a class="nav-link active" href="admin.html" data-area="admin">⚙️ Admin Panel</a>
+  </aside>
+
+  <section class="main">
+    <header class="topbar">
+      <div class="page-title">
+        <button class="btn soft mobile-menu" onclick="toggleSide()">☰</button>
+        <h1>Admin Panel</h1>
+        <p>Manage SAIFAC facilities, courts, and system controls</p>
+      </div>
+      <div class="top-actions">
+        <a class="btn soft" href="index.html">Home</a>
+        <button class="btn danger" onclick="logout()">Logout</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="grid-4">
+        <div class="card metric"><span>Total Facilities</span><strong id="totalFacilities">0</strong></div>
+        <div class="card metric"><span>Active Facilities</span><strong id="activeFacilities">0</strong></div>
+        <div class="card metric"><span>Inactive Facilities</span><strong id="inactiveFacilities">0</strong></div>
+        <div class="card metric"><span>Visitor Passes</span><strong id="totalPasses">0</strong></div>
+      </div>
+
+      <div class="grid-2" style="margin-top:22px">
+        <section class="card">
+          <h2 id="formTitle">Add Facility / Court</h2>
+          <p class="muted">Facilities added here will appear in the Resident Portal dropdown.</p>
+          <br>
+          <form id="facilityForm">
+            <input type="hidden" id="editingId">
+            <label>Facility / Court Name
+              <input id="facilityName" placeholder="e.g. Adejoke's Court" required>
+            </label>
+            <div class="form-row">
+              <label>Type
+                <select id="facilityType">
+                  <option>Estate/Residential</option>
+                  <option>Office Facility</option>
+                  <option>Commercial Facility</option>
+                  <option>Mixed Facility</option>
+                </select>
+              </label>
+              <label>Status
+                <select id="facilityStatus">
+                  <option>Active</option>
+                  <option>Inactive</option>
+                </select>
+              </label>
+            </div>
+            <label>Address / Location
+              <input id="facilityAddress" placeholder="Address or area">
+            </label>
+            <div class="actions">
+              <button class="btn primary" type="submit">Save Facility</button>
+              <button class="btn soft" type="button" onclick="clearFacilityForm()">Clear</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <h2>Facility Management</h2>
+          <p class="muted">You can edit facility names, change status, delete old records, or restore the default SAIFAC facilities.</p>
+          <br>
+          <div class="notice">If the list looks empty because of browser test data, use “Restore Defaults”.</div>
+          <br>
+          <div class="actions">
+            <button class="btn soft" onclick="resetFacilitiesToDefault();renderFacilities()">Restore Defaults</button>
+            <button class="btn soft" onclick="renderFacilities()">Refresh List</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="section-head">
+        <div>
+          <h2>Facilities You Can Manage</h2>
+          <p class="muted">Edit, activate/inactivate, or delete facilities.</p>
+        </div>
+        <input id="facilitySearch" placeholder="Search facilities..." style="max-width:320px">
+      </div>
+
+      <div id="facilityCards" class="grid-3"></div>
+
+      <div class="section-head">
+        <h2>Facility Table</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Name</th><th>Type</th><th>Address</th><th>Status</th><th>Manage</th></tr>
+          </thead>
+          <tbody id="facilityRows"></tbody>
+        </table>
+      </div>
+    </main>
+  </section>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+function pageInit(){
+  seedFacilities();
+  renderFacilities();
+  facilitySearch.addEventListener('input', renderFacilities);
+  facilityForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    const data = {
+      name: facilityName.value,
+      type: facilityType.value,
+      address: facilityAddress.value,
+      status: facilityStatus.value
+    };
+
+    if(editingId.value){
+      if(updateFacilitySafe(editingId.value, data)){
+        clearFacilityForm();
+        renderFacilities();
+      }
+    }else{
+      if(addFacilitySafe(data)){
+        clearFacilityForm();
+        renderFacilities();
+      }
+    }
+  });
+}
+
+function clearFacilityForm(){
+  editingId.value = '';
+  formTitle.textContent = 'Add Facility / Court';
+  facilityForm.reset();
+  facilityStatus.value = 'Active';
+}
+
+function startEditFacility(id){
+  const f = getFacilities().find(x => x.id === id);
+  if(!f) return;
+  editingId.value = f.id;
+  formTitle.textContent = 'Edit Facility / Court';
+  facilityName.value = f.name;
+  facilityType.value = f.type || 'Estate/Residential';
+  facilityStatus.value = f.status || 'Active';
+  facilityAddress.value = f.address || '';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function toggleFacilityStatus(id){
+  const f = getFacilities().find(x => x.id === id);
+  if(!f) return;
+  updateFacility(id, {status: f.status === 'Active' ? 'Inactive' : 'Active'});
+  renderFacilities();
+}
+
+function removeFacility(id){
+  const f = getFacilities().find(x => x.id === id);
+  if(!f) return;
+  if(confirm('Delete ' + f.name + '?')){
+    deleteFacility(id);
+    renderFacilities();
+  }
+}
+
+function renderFacilities(){
+  const q = (facilitySearch?.value || '').toLowerCase();
+  const allFacilities = getFacilities();
+  const data = allFacilities.filter(f => JSON.stringify(f).toLowerCase().includes(q));
+
+  totalFacilities.textContent = allFacilities.length;
+  activeFacilities.textContent = allFacilities.filter(f => f.status === 'Active').length;
+  inactiveFacilities.textContent = allFacilities.filter(f => f.status !== 'Active').length;
+  totalPasses.textContent = get(STORE.passes).length;
+
+  facilityCards.innerHTML = data.length ? data.map(f => `
+    <div class="card">
+      <span class="badge ${f.status === 'Active' ? 'Active' : 'Pending'}">${f.status}</span>
+      <h2 style="margin-top:12px">${f.name}</h2>
+      <p class="muted">${f.type || ''}</p>
+      <p>${f.address || 'No address added'}</p>
+      <br>
+      <div class="actions">
+        <button class="action-btn restore-btn" onclick="startEditFacility('${f.id}')">✏️ Edit</button>
+        <button class="action-btn cancel-btn" onclick="toggleFacilityStatus('${f.id}')">${f.status === 'Active' ? 'Deactivate' : 'Activate'}</button>
+        <button class="action-btn delete-btn" onclick="removeFacility('${f.id}')">Delete</button>
+      </div>
+    </div>
+  `).join('') : `<div class="card"><h2>No facilities found</h2><p class="muted">Add a new facility or restore defaults.</p></div>`;
+
+  facilityRows.innerHTML = data.length ? data.map(f => `
+    <tr>
+      <td><b>${f.name}</b></td>
+      <td>${f.type || ''}</td>
+      <td>${f.address || ''}</td>
+      <td><span class="badge ${f.status === 'Active' ? 'Active' : 'Pending'}">${f.status}</span></td>
+      <td>
+        <button class="action-btn restore-btn" onclick="startEditFacility('${f.id}')">Edit</button>
+        <button class="action-btn cancel-btn" onclick="toggleFacilityStatus('${f.id}')">${f.status === 'Active' ? 'Deactivate' : 'Activate'}</button>
+        <button class="action-btn delete-btn" onclick="removeFacility('${f.id}')">Delete</button>
+      </td>
+    </tr>
+  `).join('') : '<tr><td colspan="5">No facilities found.</td></tr>';
+}
+</script>
+</body>
+</html>

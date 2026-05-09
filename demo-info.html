@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demo Information | SAIFAC Central</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="content" style="max-width:1180px;margin:auto">
+  <div class="card">
+    <div class="brand"><div class="brand-mark"><img src="assets/saifac-central-logo.svg" alt="SAIFAC Central logo"></div><div><strong>SAIFAC Central</strong><small>Demo + Production Migration Guide</small></div></div>
+    <br>
+    <h1>Demo Information</h1>
+    <p class="muted">This page is intentionally not linked inside the live website.</p>
+  </div>
+  <br>
+  <div class="grid-2">
+    <div class="card">
+      <h2>Demo Login Details</h2>
+      <p><b>Admin:</b> admin@saifac.com / admin123</p>
+      <p><b>Management/Staff:</b> staff@saifac.com / staff123</p>
+      <p><b>Resident:</b> resident@saifac.com / resident123</p>
+      <p><b>Security:</b> security@saifac.com / security123</p>
+    </div>
+    <div class="card">
+      <h2>How to Test</h2>
+      <p>1. Login as Resident and create a visitor pass.</p>
+      <p>2. Copy the visitor message/code.</p>
+      <p>3. Login as Security and verify the code.</p>
+      <p>4. Login as Management/Admin to monitor passes and logs.</p>
+    </div>
+  </div>
+  <br>
+  <div class="card">
+    <h2>How to Convert From Demo to a Real Platform</h2>
+    <p class="muted">The current version uses browser localStorage. That is fine for prototype testing, but real users need shared online storage and real authentication.</p>
+  </div>
+  <br>
+  <div class="grid-2">
+    <div class="card">
+      <h2>1. Replace localStorage With a Database</h2>
+      <p><b>Recommended beginner-friendly option:</b> Supabase.</p>
+      <p>Create a Supabase project, then create tables:</p>
+      <ul style="padding-left:22px">
+        <li><b>users</b>: id, name, email, role, facility_id, status</li>
+        <li><b>facilities</b>: id, name, type, address, status</li>
+        <li><b>visitor_passes</b>: id, code, resident_id, visitor_name, phone, facility_id, block, unit, status, start_at, end_at</li>
+        <li><b>access_logs</b>: id, pass_id, action, actor_id, timestamp, notes</li>
+      </ul>
+      <br>
+      <p>Then replace functions like <b>get(STORE.passes)</b> and <b>set(STORE.passes)</b> with Supabase queries.</p>
+    </div>
+    <div class="card">
+      <h2>2. Move Login to Real Authentication</h2>
+      <p><b>Use:</b> Supabase Auth, Firebase Auth, Clerk, or Auth0.</p>
+      <p>For this project, Supabase Auth is enough.</p>
+      <p>Steps:</p>
+      <ul style="padding-left:22px">
+        <li>Create users in Supabase Auth.</li>
+        <li>Store user roles in a <b>profiles</b> table.</li>
+        <li>After login, fetch the user profile and role.</li>
+        <li>Use that role to show Resident, Security, Management, or Admin portals.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>3. Add Server-Side Role Protection</h2>
+      <p>Frontend hiding is not enough. Real security must happen at the database/backend level.</p>
+      <p>Use Supabase Row Level Security policies:</p>
+      <ul style="padding-left:22px">
+        <li>Residents can only read/update their own visitor passes.</li>
+        <li>Security can only verify active passes and create check-in logs.</li>
+        <li>Management can read all passes/logs.</li>
+        <li>Admin can manage all tables.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>4. Add SMS / WhatsApp Delivery</h2>
+      <p><b>Options:</b> Termii, Twilio, Africa's Talking, Sendchamp, or WhatsApp Cloud API.</p>
+      <p>Recommended for Nigeria: Termii or Sendchamp for SMS; WhatsApp Cloud API for WhatsApp.</p>
+      <p>When a resident creates a pass, send the message text automatically to the visitor phone number.</p>
+    </div>
+    <div class="card">
+      <h2>5. Add QR Code Access</h2>
+      <p>Use a JavaScript QR library or generate QR codes from the backend.</p>
+      <p>The QR should encode the pass code or a secure verification URL.</p>
+      <p>Security scans it and the system opens the verification result.</p>
+    </div>
+    <div class="card">
+      <h2>6. Recommended Real Stack</h2>
+      <p><b>Frontend:</b> HTML/CSS/JS now, later React or Next.js.</p>
+      <p><b>Database/Auth:</b> Supabase.</p>
+      <p><b>SMS:</b> Termii or Sendchamp.</p>
+      <p><b>WhatsApp:</b> Meta WhatsApp Cloud API.</p>
+      <p><b>Hosting:</b> Netlify for frontend, Supabase for backend.</p>
+    </div>
+  </div>
+  <br>
+  <div class="card">
+    <h2>Production Migration Checklist</h2>
+    <ul style="padding-left:22px">
+      <li>Move all data from localStorage to Supabase tables.</li>
+      <li>Move passwords away from JavaScript into Supabase Auth.</li>
+      <li>Add Row Level Security policies.</li>
+      <li>Add SMS/WhatsApp provider keys in environment variables.</li>
+      <li>Add QR generation and scanning.</li>
+      <li>Add admin user management.</li>
+      <li>Add real audit logs that cannot be edited from the browser.</li>
+    </ul>
+  </div>
+</main>
+</body>
+</html>

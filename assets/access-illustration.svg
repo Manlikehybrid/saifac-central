@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="560" viewBox="0 0 820 560">
+<defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#063f3a"/><stop offset="1" stop-color="#12b981"/></linearGradient><filter id="s" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="24" stdDeviation="24" flood-opacity=".18"/></filter></defs>
+<rect width="820" height="560" rx="54" fill="#f7fbf8"/>
+<circle cx="660" cy="100" r="120" fill="#f6b741" opacity=".16"/>
+<circle cx="140" cy="450" r="170" fill="#12b981" opacity=".12"/>
+<rect x="100" y="110" width="285" height="360" rx="36" fill="#fff" filter="url(#s)"/>
+<rect x="130" y="150" width="225" height="32" rx="16" fill="#e7f5ef"/>
+<rect x="130" y="205" width="180" height="18" rx="9" fill="#cfe9df"/>
+<rect x="130" y="240" width="210" height="18" rx="9" fill="#cfe9df"/>
+<rect x="130" y="288" width="225" height="76" rx="24" fill="url(#a)"/>
+<text x="165" y="338" font-family="Arial" font-size="30" font-weight="800" fill="#fff">SFC-7K9P2</text>
+<rect x="440" y="160" width="280" height="240" rx="34" fill="#063f3a" filter="url(#s)"/>
+<path d="M505 280l45 45 96-116" fill="none" stroke="#6ee7d8" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="472" y="345" width="215" height="22" rx="11" fill="#ffffff" opacity=".28"/>
+<rect x="472" y="378" width="155" height="18" rx="9" fill="#ffffff" opacity=".18"/>
+</svg>
