@@ -30,7 +30,7 @@ Resident → Visitor Code → Security Verification → Check-In / Denial → Ma
 
 ## Demo Details
 
-Demo login details are intentionally not shown in the website flow. Open `demo-info.html` directly to view demo accounts and the production migration guide.
+Demo login details are intentionally not shown in the website flow. Open `Where it is to access it ` directly to view demo accounts and the production migration guide.
 
 ## Current Technical State
 
